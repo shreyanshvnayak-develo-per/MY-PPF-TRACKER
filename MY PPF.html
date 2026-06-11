@@ -1,0 +1,442 @@
+<div id="app"></div>
+
+<style>
+  /* Warm & friendly look: rounded Nunito type, soft warm-cream background,
+     ocean blue as the lead colour with a warm amber accent. */
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
+
+  :root {
+    --cream:#faf3e6;        /* warm cream field */
+    --card:#fffdf8;         /* warm white cards */
+    --card-soft:#fbf6ec;    /* faint cream for inputs */
+    --line:#ece0cd;         /* warm hairline */
+    --ink:#3b3328;          /* warm dark text */
+    --muted:#9b8f79;        /* warm taupe */
+    --ocean:#0284c7;        /* main ocean blue */
+    --ocean-700:#0369a1;    /* deep ocean (text/hover) */
+    --ocean-500:#0ea5e9;
+    --ocean-300:#7dd3fc;    /* light ocean */
+    --ocean-100:#e0f2fe;    /* soft tint */
+    --ocean-800:#075985;    /* text on tint */
+    --amber:#dd8a1a;        /* warm friendly accent */
+    --danger:#ef4444;
+    --shadow:0 8px 28px rgba(120,90,40,.12);
+    --shadow-sm:0 3px 14px rgba(120,90,40,.08);
+    --radius:22px; --radius-sm:14px;
+  }
+  #app { all: initial; }
+  #app, #app * { box-sizing:border-box; font-family:'Nunito', system-ui, sans-serif; }
+  #app {
+    display:block; color:var(--ink);
+    background:
+      radial-gradient(85% 60% at 10% -8%, rgba(125,211,252,.22), transparent 60%),
+      radial-gradient(80% 55% at 100% 0%, rgba(245,200,120,.22), transparent 55%),
+      var(--cream);
+    background-attachment:fixed; padding:34px 20px 56px; min-height:100%; line-height:1.5;
+  }
+  .wrap { max-width:780px; margin:0 auto; }
+
+  /* Header */
+  .head { margin-bottom:24px; }
+  .logo { font-size:clamp(32px,8.5vw,52px); font-weight:800; letter-spacing:-.5px; line-height:1.04; margin:0; }
+  .logo .w1,.logo .w3 { color:var(--ink); }
+  .logo .w2 {
+    background:linear-gradient(120deg,#0ea5e9,#06b6d4 55%,#0284c7);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:#0284c7; padding:0 .12em;
+  }
+  .head .sub { color:var(--muted); font-size:15px; margin-top:8px; font-weight:600; }
+  .meta-line { margin-top:14px; display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { font-size:12.5px; font-weight:800; background:var(--ocean-100); color:var(--ocean-800); padding:6px 13px; border-radius:999px; }
+
+  /* Summary cards */
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:22px 0 6px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; box-shadow:var(--shadow-sm); }
+  .stat .label { font-size:12px; color:var(--muted); font-weight:700; }
+  .stat .value { font-size:26px; font-weight:800; margin-top:8px; letter-spacing:-.5px; }
+  .stat.invested .value { color:var(--ink); }
+  .stat.interest .value { color:var(--amber); }
+  .stat.value-card .value { color:var(--ocean); }
+  .stat .hint { font-size:12px; color:var(--muted); margin-top:3px; font-weight:600; }
+  @media (max-width:560px){ .cards { grid-template-columns:1fr; } }
+
+  /* Section titles */
+  .sec-title { font-size:16px; font-weight:800; color:var(--ink); margin:30px 0 14px; display:flex; align-items:center; gap:10px; letter-spacing:-.2px; }
+  .sec-title::before { content:""; width:8px; height:18px; border-radius:8px; background:linear-gradient(var(--ocean-500),var(--ocean-300)); }
+
+  /* Cards / forms */
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow-sm); }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+  .grid2 { display:grid; grid-template-columns:1.4fr 1fr; gap:14px; }
+  @media (max-width:560px){ .grid3,.grid2 { grid-template-columns:1fr 1fr; } }
+  label { font-size:12px; color:var(--muted); display:block; margin-bottom:6px; font-weight:700; }
+  input {
+    width:100%; padding:11px 14px; border:1px solid var(--line); border-radius:var(--radius-sm);
+    background:var(--card-soft); color:var(--ink); font-size:15px; font-weight:600; font-family:inherit; transition:.15s;
+  }
+  input::placeholder { color:#c4b79f; font-weight:500; }
+  input:focus { outline:none; border-color:var(--ocean-300); box-shadow:0 0 0 4px rgba(14,165,233,.16); background:#fff; }
+  .btn {
+    border:none; border-radius:999px; background:linear-gradient(120deg,var(--ocean),var(--ocean-500));
+    color:#fff; padding:13px 20px; cursor:pointer; font-weight:800; font-size:15px; font-family:inherit;
+    box-shadow:0 8px 18px rgba(2,132,199,.30); transition:transform .12s, box-shadow .15s; width:100%; margin-top:14px;
+  }
+  .btn:hover { transform:translateY(-1px); box-shadow:0 12px 24px rgba(2,132,199,.38); }
+
+  /* Tables */
+  .table { width:100%; border-collapse:collapse; font-size:14px; }
+  .table th { text-align:left; color:var(--muted); font-weight:800; font-size:12px; padding:8px 10px; border-bottom:1px solid var(--line); }
+  .table td { padding:11px 10px; border-bottom:1px solid var(--line); font-weight:600; }
+  .table tr:last-child td { border-bottom:none; }
+  .table .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .table .int { color:var(--amber); font-weight:800; }
+  .row-del { border:none; background:none; color:#cdbfa6; cursor:pointer; font-size:14px; padding:3px; border-radius:6px; }
+  .row-del:hover { color:var(--danger); background:#fef2f2; }
+  .fy-tag { font-size:11px; font-weight:800; color:var(--ocean-800); background:var(--ocean-100); padding:2px 9px; border-radius:999px; }
+  .empty { background:var(--card); border:1px dashed var(--line); border-radius:var(--radius); padding:30px 18px; text-align:center; color:var(--muted); font-size:14px; font-weight:600; }
+
+  /* Projection */
+  .proj-nums { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:16px; }
+  @media (max-width:560px){ .proj-nums { grid-template-columns:1fr; } }
+  .pn { background:var(--card-soft); border:1px solid var(--line); border-radius:var(--radius-sm); padding:14px 16px; }
+  .pn .l { font-size:12px; color:var(--muted); font-weight:700; }
+  .pn .v { font-size:22px; font-weight:800; margin-top:6px; letter-spacing:-.4px; }
+  .pn.mat .v { color:var(--ocean); }
+  .chart-wrap { margin-top:6px; }
+  .legend { display:flex; gap:16px; font-size:12.5px; color:var(--muted); font-weight:700; margin:10px 2px 0; flex-wrap:wrap; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:4px; margin-right:6px; vertical-align:-1px; }
+
+  .note { background:var(--ocean-100); color:var(--ocean-800); border-radius:var(--radius); padding:15px 17px; font-size:13.5px; line-height:1.6; font-weight:600; }
+  .note b { color:var(--ocean-800); font-weight:800; }
+
+  /* Save banner + backup */
+  .save-banner { border-radius:var(--radius); padding:14px 16px; font-size:14px; margin-top:18px; line-height:1.45; font-weight:600; }
+  .save-banner.ok { background:var(--ocean-100); color:var(--ocean-800); }
+  .save-banner.warn { background:#fff7ed; color:#9a3412; border:1px solid #fed7aa; }
+  .backup-row { display:flex; gap:10px; flex-wrap:wrap; }
+  .bk-btn { border:1px solid var(--line); background:var(--card-soft); color:var(--ocean-700); padding:10px 18px; border-radius:999px; cursor:pointer; font-weight:800; font-size:14px; font-family:inherit; transition:.15s; }
+  .bk-btn:hover { background:var(--ocean-100); border-color:var(--ocean-300); }
+  .bk-panel { display:none; margin-top:14px; }
+  .bk-hint { font-size:13px; color:var(--muted); margin-bottom:8px; font-weight:600; }
+  .bk-area { width:100%; min-height:72px; resize:vertical; padding:11px 13px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--card-soft); color:var(--ink); font-size:13px; font-family:ui-monospace,Menlo,Consolas,monospace; line-height:1.4; }
+  .bk-area:focus { outline:none; border-color:var(--ocean-300); box-shadow:0 0 0 4px rgba(14,165,233,.16); background:#fff; }
+  .bk-go { margin-top:10px; border:none; border-radius:999px; background:linear-gradient(120deg,var(--ocean),var(--ocean-500)); color:#fff; padding:10px 20px; cursor:pointer; font-weight:800; font-size:14px; font-family:inherit; box-shadow:0 8px 16px rgba(2,132,199,.28); }
+  .bk-go:hover { filter:brightness(1.06); }
+  .flash { position:sticky; bottom:14px; margin:16px auto 0; width:fit-content; max-width:90%; background:var(--ink); color:#fff; padding:10px 18px; border-radius:999px; font-size:13px; font-weight:700; opacity:0; transition:opacity .3s; box-shadow:var(--shadow); }
+</style>
+
+<script>
+/* =========================================================================
+   PPF TRACKER (Public Provident Fund, India)
+   - Tracks real deposits and estimates interest using the official method:
+     interest = lowest balance between the 5th and month-end, each month,
+     credited once a year on 31 March, compounded annually.
+   - Also projects the 15-year maturity for a planned yearly deposit.
+   - Saves automatically (Claude storage or browser storage) + manual backup.
+   - Currency INR (₹). Default rate 7.1% (FY 2026-27); editable if it changes.
+   ========================================================================= */
+
+const DEFAULTS = { openDate: new Date().toISOString().slice(0,10), rate: 7.1, plannedAnnual: 12000, deposits: [] };
+let state = JSON.parse(JSON.stringify(DEFAULTS));
+
+const MAX_FY = 150000; // max ₹1.5 lakh per financial year
+
+// ---- helpers ----
+const pad = n => String(n).padStart(2, "0");
+function rupees(n) { return "₹" + Math.round(Number(n)).toLocaleString("en-IN"); }
+function todayISO() { return new Date().toISOString().slice(0,10); }
+function formatDate(iso) { return new Date(iso+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}); }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+// Indian financial year: April (month 4) to March. Returns the START year.
+function fyStartYear(iso){ const [y,m]=iso.split("-").map(Number); return m>=4 ? y : y-1; }
+function fyLabel(startYear){ return startYear + "-" + pad((startYear+1)%100); }
+function depositedInFY(deps, fy){ return deps.filter(d=>fyStartYear(d.date)===fy).reduce((s,d)=>s+d.amount,0); }
+
+// ---- Storage (Claude viewer OR plain browser) + manual backup ----
+const hasClaudeStore = typeof window!=="undefined" && window.storage && typeof window.storage.get==="function";
+const Store = {
+  async get(key){ if(hasClaudeStore){ try{const r=await window.storage.get(key); return r?r.value:null;}catch(e){return null;} } try{return localStorage.getItem(key);}catch(e){return null;} },
+  async set(key,value){ if(hasClaudeStore){ try{await window.storage.set(key,value); return true;}catch(e){console.error(e); return false;} } try{localStorage.setItem(key,value); return true;}catch(e){console.error(e); return false;} },
+};
+let saveMode = "none";
+function detectSaveMode(){ if(hasClaudeStore){saveMode="claude"; return;} try{localStorage.setItem("__t__","1"); localStorage.removeItem("__t__"); saveMode="local";}catch(e){saveMode="none";} }
+async function loadData(){ const raw=await Store.get("ppf_data"); if(raw){ try{ const d=JSON.parse(raw); state={...DEFAULTS,...d, deposits:Array.isArray(d.deposits)?d.deposits:[]}; }catch(e){} } }
+async function saveData(){ const ok=await Store.set("ppf_data", JSON.stringify(state)); if(!ok) alert("Saving failed — please use the Backup option to keep your data."); }
+
+// ---- Core PPF maths ----
+// Interest earned to date from REAL deposits, month by month (official method).
+function computeToDate(){
+  const asOf = todayISO();
+  const rate = state.rate/100;
+  const deps = state.deposits;
+  const depTotalUpTo = iso => deps.filter(d=>d.date<=iso).reduce((s,d)=>s+d.amount,0);
+  const openFY = fyStartYear(state.openDate);
+  const asOfFY = fyStartYear(asOf);
+  let credited = 0, accrued = 0;
+  const rows = [];
+  for(let fy=openFY; fy<=asOfFY; fy++){
+    let fyInt = 0;
+    for(let i=0;i<12;i++){
+      const M = (3+i)%12;          // 3=Apr ... 2=Mar
+      const Y = M>=3 ? fy : fy+1;
+      const d5 = `${Y}-${pad(M+1)}-05`;
+      if(d5 > asOf) break;
+      const bal = depTotalUpTo(d5) + credited;   // prior-year interest counts; this year's not yet
+      fyInt += bal * rate / 12;
+    }
+    const fyEnd = `${fy+1}-03-31`;
+    if(asOf >= fyEnd){
+      credited += fyInt;
+      rows.push({ fy, deposited: depositedInFY(deps,fy), interest: fyInt, closing: depTotalUpTo(fyEnd)+credited });
+    } else {
+      accrued = fyInt; // current, not-yet-completed FY
+    }
+  }
+  const totalDeposited = depTotalUpTo(asOf);
+  return {
+    totalDeposited, credited, accrued,
+    estInterest: credited + accrued,
+    currentValue: totalDeposited + credited + accrued,
+    rows, openFY,
+    yearNo: Math.min(15, asOfFY - openFY + 1),
+  };
+}
+
+// Projection: deposit `annual` at the start of each year, compounded yearly.
+function project(annual, ratePct, years){
+  const rate = ratePct/100; let corpus=0, invested=0; const rows=[];
+  for(let yr=1; yr<=years; yr++){
+    corpus = (corpus + annual) * (1+rate);
+    invested += annual;
+    rows.push({ yr, invested, corpus, interest: corpus-invested });
+  }
+  return { rows, maturity: corpus, invested, interest: corpus-invested };
+}
+
+// ---- Actions ----
+async function saveSetup(){
+  const open = document.getElementById("s-open").value;
+  const rate = parseFloat(document.getElementById("s-rate").value);
+  const planned = parseFloat(document.getElementById("s-planned").value);
+  if(open) state.openDate = open;
+  if(rate>0) state.rate = rate;
+  if(planned>=0) state.plannedAnnual = planned||0;
+  await saveData(); render();
+}
+async function addDeposit(){
+  const date = document.getElementById("d-date").value || todayISO();
+  const amt = parseFloat(document.getElementById("d-amt").value);
+  if(!amt || amt<=0){ alert("Enter a deposit amount."); return; }
+  const fy = fyStartYear(date);
+  const already = depositedInFY(state.deposits, fy);
+  if(already + amt > MAX_FY){
+    alert(`PPF allows at most ₹1,50,000 per financial year.\nYou've already put ${rupees(already)} in FY ${fyLabel(fy)}, so you can add up to ${rupees(MAX_FY-already)} more this year.`);
+    return;
+  }
+  state.deposits.push({ id: Date.now(), date, amount: amt });
+  await saveData();
+  document.getElementById("d-amt").value = "";
+  render();
+}
+async function deleteDeposit(id){
+  state.deposits = state.deposits.filter(d=>d.id!==id);
+  await saveData(); render();
+}
+
+// ---- Backup / restore ----
+function toggleBackup(){ const p=document.getElementById("backup-panel"); const o=p.style.display!=="block"; p.style.display=o?"block":"none"; if(o) document.getElementById("backup-code").value=JSON.stringify(state); }
+function copyBackup(){ const ta=document.getElementById("backup-code"); ta.select(); try{ navigator.clipboard.writeText(ta.value).then(()=>flash("Copied! Keep it somewhere safe."),()=>{document.execCommand("copy"); flash("Copied!");}); }catch(e){ try{document.execCommand("copy"); flash("Copied!");}catch(_){} } }
+function toggleRestore(){ const p=document.getElementById("restore-panel"); p.style.display=p.style.display!=="block"?"block":"none"; }
+async function importBackup(){ const t=document.getElementById("restore-code").value.trim(); if(!t){alert("Paste your backup code first."); return;} let d; try{d=JSON.parse(t);}catch(e){alert("That code doesn't look right."); return;} if(typeof d!=="object"||!Array.isArray(d.deposits)){alert("That code doesn't look like a PPF backup."); return;} if(!confirm("This will replace your current data with the backup. Continue?")) return; state={...DEFAULTS,...d}; await saveData(); render(); flash("Restored your PPF data."); }
+function flash(msg){ const el=document.getElementById("flash"); if(!el) return; el.textContent=msg; el.style.opacity="1"; clearTimeout(window.__ft); window.__ft=setTimeout(()=>el.style.opacity="0",2200); }
+
+// ---- Chart (SVG, stacked: invested + interest) ----
+function buildChart(rows){
+  const W=620, H=240, padL=8, padR=8, padB=26, padT=10;
+  const n=rows.length, slot=(W-padL-padR)/n, bw=Math.min(26, slot*0.6);
+  const max=rows[rows.length-1].corpus || 1;
+  const plotH=H-padB-padT;
+  let bars="";
+  rows.forEach((r,i)=>{
+    const x=padL + i*slot + (slot-bw)/2;
+    const invH=(r.invested/max)*plotH;
+    const intH=(r.interest/max)*plotH;
+    const yInt=padT + (plotH - invH - intH);
+    const yInv=padT + (plotH - invH);
+    bars += `<rect x="${x.toFixed(1)}" y="${yInt.toFixed(1)}" width="${bw}" height="${Math.max(0,intH).toFixed(1)}" rx="2" fill="var(--ocean)"/>`;
+    bars += `<rect x="${x.toFixed(1)}" y="${yInv.toFixed(1)}" width="${bw}" height="${Math.max(0,invH).toFixed(1)}" rx="2" fill="var(--ocean-300)"/>`;
+    if(i===0 || (r.yr%3===0) || i===n-1){
+      bars += `<text x="${(x+bw/2).toFixed(1)}" y="${H-9}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="Nunito,sans-serif">Y${r.yr}</text>`;
+    }
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PPF growth chart">${bars}</svg>`;
+}
+
+// ---- Render ----
+function render(){
+  const td = computeToDate();
+  const pr = project(state.plannedAnnual, state.rate, 15);
+  const maturityYear = td.openFY + 15; // ~31 March of this year
+
+  document.getElementById("app").innerHTML = `
+    <div class="wrap">
+      <div class="head">
+        <h1 class="logo"><span class="w1">My</span> <span class="w2">PPF</span> <span class="w3">Tracker</span></h1>
+        <div class="sub">Track your capital and watch it grow, tax-free</div>
+        <div class="meta-line">
+          <span class="chip">Year ${td.yearNo} of 15</span>
+          <span class="chip">${state.rate}% p.a.</span>
+          <span class="chip">Matures ~ Mar ${maturityYear}</span>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="stat invested">
+          <div class="label">Total invested</div>
+          <div class="value">${rupees(td.totalDeposited)}</div>
+          <div class="hint">your own deposits</div>
+        </div>
+        <div class="stat interest">
+          <div class="label">Interest earned (est.)</div>
+          <div class="value">${rupees(td.estInterest)}</div>
+          <div class="hint">${rupees(td.accrued)} this year so far</div>
+        </div>
+        <div class="stat value-card">
+          <div class="label">Current value (est.)</div>
+          <div class="value">${rupees(td.currentValue)}</div>
+          <div class="hint">deposits + interest</div>
+        </div>
+      </div>
+
+      <div class="sec-title">Account details</div>
+      <div class="panel">
+        <div class="grid3">
+          <div>
+            <label>Account opened on</label>
+            <input id="s-open" type="date" value="${state.openDate}" onchange="saveSetup()" />
+          </div>
+          <div>
+            <label>Interest rate (% p.a.)</label>
+            <input id="s-rate" type="number" step="0.1" min="0" value="${state.rate}" onchange="saveSetup()" />
+          </div>
+          <div>
+            <label>Planned deposit / year (₹)</label>
+            <input id="s-planned" type="number" step="500" min="0" max="150000" value="${state.plannedAnnual}" onchange="saveSetup()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-title">Add a deposit</div>
+      <div class="panel">
+        <div class="grid2">
+          <div>
+            <label>Date</label>
+            <input id="d-date" type="date" value="${todayISO()}" />
+          </div>
+          <div>
+            <label>Amount (₹)</label>
+            <input id="d-amt" type="number" inputmode="numeric" placeholder="e.g. 1000" min="1" step="100" />
+          </div>
+        </div>
+        <button class="btn" onclick="addDeposit()">Add deposit</button>
+      </div>
+
+      <div class="sec-title">Your deposits</div>
+      ${renderDeposits(td)}
+
+      <div class="sec-title">15-year projection</div>
+      <div class="panel">
+        <div class="proj-nums">
+          <div class="pn"><div class="l">You invest</div><div class="v">${rupees(pr.invested)}</div></div>
+          <div class="pn"><div class="l">Interest earned</div><div class="v" style="color:var(--amber)">${rupees(pr.interest)}</div></div>
+          <div class="pn mat"><div class="l">Maturity value</div><div class="v">${rupees(pr.maturity)}</div></div>
+        </div>
+        <div class="chart-wrap">${buildChart(pr.rows)}</div>
+        <div class="legend">
+          <span><i style="background:var(--ocean-300)"></i>Your money</span>
+          <span><i style="background:var(--ocean)"></i>Interest</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:10px;font-weight:600;">
+          If you invest ${rupees(state.plannedAnnual)} every year for 15 years at ${state.rate}%. Change the planned amount above to see different outcomes.
+        </div>
+      </div>
+
+      <div class="sec-title">Good to know</div>
+      <div class="note">
+        PPF interest is <b>calculated on the lowest balance between the 5th and the last day of each month</b>, so depositing <b>on or before the 5th</b> earns you more. It's <b>credited once a year on 31 March</b> and compounds. The rate is set by the government every quarter (currently 7.1%), so update it above if it changes. Deposits, interest, and maturity are all <b>fully tax-free</b>. Min ₹500 and max ₹1,50,000 per financial year (April–March).
+      </div>
+
+      ${saveMode==="none" ? `
+        <div class="save-banner warn"><strong>Heads up:</strong> auto-save isn't available here. Use <strong>Backup</strong> below to keep your data.</div>` : `
+        <div class="save-banner ok"><strong>Auto-save is on.</strong> Your data stays when you close and reopen${saveMode==="local"?" on this same browser":""}. Use Backup below to keep a copy or move to another device.</div>`}
+
+      <div class="sec-title">Backup &amp; restore</div>
+      <div class="panel">
+        <div class="backup-row">
+          <button class="bk-btn" onclick="toggleBackup()">Show backup code</button>
+          <button class="bk-btn" onclick="toggleRestore()">Restore from a code</button>
+        </div>
+        <div id="backup-panel" class="bk-panel">
+          <div class="bk-hint">Copy this whole code and save it somewhere safe. It holds your full PPF record.</div>
+          <textarea id="backup-code" class="bk-area" readonly onclick="this.select()"></textarea>
+          <button class="bk-go" onclick="copyBackup()">Copy code</button>
+        </div>
+        <div id="restore-panel" class="bk-panel">
+          <div class="bk-hint">Paste a backup code to bring your data back. This replaces what's shown now.</div>
+          <textarea id="restore-code" class="bk-area" placeholder="Paste your backup code here..."></textarea>
+          <button class="bk-go" onclick="importBackup()">Restore now</button>
+        </div>
+      </div>
+
+      <div id="flash" class="flash"></div>
+    </div>
+  `;
+}
+
+function renderDeposits(td){
+  if(!state.deposits.length) return `<div class="empty">No deposits yet — add your first one above.</div>`;
+  const deps = [...state.deposits].sort((a,b)=> b.date.localeCompare(a.date) || b.id-a.id);
+  const rowsHtml = deps.map(d=>`
+    <tr>
+      <td>${formatDate(d.date)}</td>
+      <td><span class="fy-tag">FY ${fyLabel(fyStartYear(d.date))}</span></td>
+      <td class="num">${rupees(d.amount)}</td>
+      <td class="num"><button class="row-del" title="Remove" onclick="deleteDeposit(${d.id})">✕</button></td>
+    </tr>`).join("");
+
+  let fyHtml = "";
+  if(td.rows.length){
+    fyHtml = `
+      <div class="sec-title" style="margin-top:18px;">Interest credited by year</div>
+      <div class="panel" style="padding:6px 10px;">
+        <table class="table">
+          <thead><tr><th>Financial year</th><th class="num">Deposited</th><th class="num">Interest credited</th><th class="num">Year-end balance</th></tr></thead>
+          <tbody>
+            ${td.rows.map(r=>`
+              <tr>
+                <td><span class="fy-tag">FY ${fyLabel(r.fy)}</span></td>
+                <td class="num">${rupees(r.deposited)}</td>
+                <td class="num int">+ ${rupees(r.interest)}</td>
+                <td class="num">${rupees(r.closing)}</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  return `
+    <div class="panel" style="padding:6px 10px;">
+      <table class="table">
+        <thead><tr><th>Date</th><th>Year</th><th class="num">Amount</th><th></th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+    ${fyHtml}`;
+}
+
+// ---- expose + start ----
+window.saveSetup=saveSetup; window.addDeposit=addDeposit; window.deleteDeposit=deleteDeposit;
+window.toggleBackup=toggleBackup; window.copyBackup=copyBackup; window.toggleRestore=toggleRestore; window.importBackup=importBackup;
+
+detectSaveMode();
+loadData().then(render);
+</script>
